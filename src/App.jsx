@@ -112,10 +112,9 @@ function App() {
             <input
               ref={inputRef}
               type="text"
-              placeholder={isFull ? "Grid is full" : "Type a value and press Enter..."}
+              placeholder="Type a value and press Enter..."
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              disabled={isFull}
               maxLength="5"
             />
           </form>
