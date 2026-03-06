@@ -7,7 +7,7 @@ function App() {
   const [isConfigured, setIsConfigured] = useState(false);
   const [values, setValues] = useState([]);
   const [inputValue, setInputValue] = useState('');
-  
+
   const inputRef = useRef(null);
 
   const handleConfigure = (e) => {
@@ -21,17 +21,17 @@ function App() {
   const handleInputSubmit = (e) => {
     e.preventDefault();
     if (!inputValue.trim()) return;
-    
+
     // Check if table is full
     const maxItems = rows * cols;
-    
+
     setValues(prev => {
       // Add to front of array (pushing previous values to the right)
       const newValues = [inputValue, ...prev];
       // Truncate to max size
       return newValues.length > maxItems ? newValues.slice(0, maxItems) : newValues;
     });
-    
+
     setInputValue('');
   };
 
@@ -45,13 +45,23 @@ function App() {
   const maxItems = rows * cols;
   const isFull = values.length >= maxItems;
 
+  const getValueColorClass = (val) => {
+    if (!val) return '';
+    const num = parseFloat(val);
+    if (isNaN(num)) return '';
+    if (num >= 1 && num < 2) return 'text-blue';
+    if (num >= 2 && num < 10) return 'text-purple';
+    if (num >= 10) return 'text-pink';
+    return '';
+  };
+
   return (
     <div className="app-container">
       {!isConfigured ? (
         <div className="glass-panel">
           <h1>Grid Setup</h1>
           <p className="subtitle">Define the dimensions of your value grid</p>
-          
+
           <form onSubmit={handleConfigure}>
             <div className="form-row">
               <div className="form-group">
@@ -92,7 +102,7 @@ function App() {
               {isFull ? 'Grid Full' : `${values.length} / ${maxItems} Filled`}
             </div>
           </div>
-          
+
           <h1>Enter Values</h1>
           <p className="subtitle">
             Values will be pushed from the first cell across the rows
@@ -110,22 +120,23 @@ function App() {
             />
           </form>
 
-          <div 
-            className="grid-container" 
-            style={{ 
+          <div
+            className="grid-container"
+            style={{
               gridTemplateColumns: `repeat(${cols}, 1fr)`,
-              maxWidth: `${cols * 80}px` 
+              maxWidth: `${cols * 80}px`
             }}
           >
             {Array.from({ length: maxItems }).map((_, index) => {
               const val = values[index];
               const isNewest = index === 0 && values.length > 0;
+              const colorClass = getValueColorClass(val);
               return (
-                <div 
+                <div
                   key={index}
                   className={`grid-cell ${val ? 'has-value' : ''} ${isNewest ? 'new-value' : ''}`}
                 >
-                  {val && <span className="value-enter" key={`${val}-${index}`}>{val}</span>}
+                  {val && <span className={`value-enter ${colorClass}`} key={`${val}-${index}`}>{val}</span>}
                 </div>
               );
             })}
